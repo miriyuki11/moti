@@ -2,6 +2,7 @@
 
 import {
   formatTime,
+  MAX_TIMER_DURATION_MINUTES,
   POMODORO_MODES,
   type PomodoroMode,
 } from "@/lib/pomodoro";
@@ -9,32 +10,48 @@ import { SessionSummary } from "./SessionSummary";
 
 type TimerCardProps = {
   mode: PomodoroMode;
+  durationMinutes: number;
   remainingMs: number;
+  overtimeMs: number;
+  isOvertime: boolean;
   totalMs: number;
   progress: number;
   completedSessions: number;
   cycleProgress: number;
+  recordedOvertimeMs: number;
   completionMessage: string;
   isRunning: boolean;
+  isTreasureOpen: boolean;
   onModeSelect: (mode: PomodoroMode) => void;
+  onDurationAdjust: (change: number) => void;
   onToggle: () => void;
   onReset: () => void;
+  onTreasureOpen: () => void;
+  onTreasureClose: () => void;
 };
 
 const MODE_OPTIONS: PomodoroMode[] = ["focus", "shortBreak", "longBreak"];
 
 export function TimerCard({
   mode,
+  durationMinutes,
   remainingMs,
+  overtimeMs,
+  isOvertime,
   totalMs,
   progress,
   completedSessions,
   cycleProgress,
+  recordedOvertimeMs,
   completionMessage,
   isRunning,
+  isTreasureOpen,
   onModeSelect,
+  onDurationAdjust,
   onToggle,
   onReset,
+  onTreasureOpen,
+  onTreasureClose,
 }: TimerCardProps) {
   return (
     <section className="timer-card" aria-label="ポモドーロタイマー">
@@ -46,6 +63,7 @@ export function TimerCard({
               className={`mode-tab${mode === item ? " is-selected" : ""}`}
               type="button"
               aria-pressed={mode === item}
+              disabled={isRunning}
               onClick={() => onModeSelect(item)}
             >
               {POMODORO_MODES[item].label}
@@ -56,13 +74,17 @@ export function TimerCard({
         <div
           className={`timer-ring${mode !== "focus" ? " is-break" : ""}`}
           role="timer"
-          aria-label={`${POMODORO_MODES[mode].label} 残り ${formatTime(remainingMs)}`}
+          aria-label={
+            isOvertime
+              ? `超過時間 ${formatTime(overtimeMs)}`
+              : `${POMODORO_MODES[mode].label} 残り ${formatTime(remainingMs)}`
+          }
           aria-live="off"
         >
           <svg className="ring-svg" viewBox="0 0 280 280" aria-hidden="true">
             <circle className="ring-track" cx="140" cy="140" r="126" />
             <circle
-              className="ring-progress"
+              className={`ring-progress${progress >= 0.75 ? " is-progress-red" : progress >= 0.5 ? " is-progress-yellow" : " is-progress-blue"}`}
               cx="140"
               cy="140"
               r="126"
@@ -73,25 +95,48 @@ export function TimerCard({
             />
           </svg>
           <div className="timer-readout">
-            <span className="timer-label">
-              {isRunning
-                ? "NOW IN"
-                : mode === "focus"
-                  ? "TAKE YOUR TIME"
-                  : "A MOMENT FOR YOU"}
+            <button
+              className="duration-adjust-button"
+              type="button"
+              aria-label="タイマーを1分増やす"
+              title="1分増やす"
+              disabled={isRunning || durationMinutes >= MAX_TIMER_DURATION_MINUTES}
+              onClick={() => onDurationAdjust(1)}
+            >
+              ↑
+            </button>
+            <span className={`timer-digits${isOvertime ? " is-overtime" : ""}`}>
+              {isOvertime ? `+${formatTime(overtimeMs)}` : formatTime(remainingMs)}
             </span>
-            <span className="timer-digits">{formatTime(remainingMs)}</span>
-            <span className="timer-mode-label">
-              {POMODORO_MODES[mode].label}の時間
-            </span>
+            <button
+              className="duration-adjust-button"
+              type="button"
+              aria-label="タイマーを1分減らす"
+              title="1分減らす"
+              disabled={isRunning || durationMinutes <= 1}
+              onClick={() => onDurationAdjust(-1)}
+            >
+              ↓
+            </button>
           </div>
           <span className="ring-decoration ring-decoration-one" />
           <span className="ring-decoration ring-decoration-two" />
         </div>
 
         <div className="timer-actions">
-          <button className="start-button" type="button" onClick={onToggle}>
-            {isRunning ? (
+          <button
+            className={`start-button${isOvertime ? " is-stopwatch" : ""}`}
+            type="button"
+            onClick={onToggle}
+          >
+            {isOvertime ? (
+              <>
+                <svg viewBox="0 0 20 20" aria-hidden="true">
+                  <path d="M5.5 5.5h9v9h-9z" />
+                </svg>
+                追加時間を記録して終了
+              </>
+            ) : isRunning ? (
               <>
                 <svg viewBox="0 0 20 20" aria-hidden="true">
                   <path d="M6.5 4.5h2.8v11H6.5zm4.2 0h2.8v11h-2.8z" />
@@ -128,8 +173,16 @@ export function TimerCard({
       </div>
 
       <SessionSummary
+        mode={mode}
+        progress={progress}
+        isOvertime={isOvertime}
+        isRunning={isRunning}
+        isTreasureOpen={isTreasureOpen}
         completedSessions={completedSessions}
         cycleProgress={cycleProgress}
+        recordedOvertimeMs={recordedOvertimeMs}
+        onTreasureOpen={onTreasureOpen}
+        onTreasureClose={onTreasureClose}
       />
     </section>
   );

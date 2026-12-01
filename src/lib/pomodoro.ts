@@ -1,5 +1,7 @@
 export type PomodoroMode = "focus" | "shortBreak" | "longBreak";
 
+export const MAX_TIMER_DURATION_MINUTES = 120;
+
 export const POMODORO_MODES: Record<
   PomodoroMode,
   { label: string; duration: number }
