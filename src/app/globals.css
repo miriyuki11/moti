@@ -473,12 +473,185 @@ a:focus-visible {
 
 .timer-digits.is-overtime {
   color: #a45d4d;
+  font-size: 51px;
+}
+
+.overtime-status {
+  margin: 9px 0 0;
+  color: #a45d4d;
+  font-size: 11px;
+  text-align: center;
 }
 
 .timer-mode-label {
   margin-top: 9px;
   color: #929b90;
   font-size: 12px;
+}
+
+.treasure-area {
+  display: flex;
+  min-height: 77px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  margin-top: 5px;
+}
+
+.treasure-illustration,
+.treasure-button {
+  display: grid;
+  width: 76px;
+  height: 59px;
+  place-items: center;
+}
+
+.treasure-illustration {
+  animation: treasure-float 3s ease-in-out infinite;
+}
+
+.treasure-illustration.is-charged {
+  animation-duration: 1.4s;
+}
+
+.treasure-illustration.is-charged .treasure-svg {
+  filter: drop-shadow(0 0 6px rgba(222, 186, 104, 0.55));
+}
+
+.treasure-illustration.is-open {
+  animation: treasure-glow 1.8s ease-in-out infinite alternate;
+}
+
+.treasure-button {
+  position: relative;
+  width: auto;
+  height: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.treasure-button:focus-visible {
+  border-radius: 8px;
+}
+
+.treasure-svg {
+  display: block;
+  width: 76px;
+  height: 59px;
+  overflow: visible;
+}
+
+.treasure-lid {
+  fill: #bd8d4e;
+  stroke: #976d3d;
+  stroke-width: 2;
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  transition: transform 450ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.treasure-base {
+  fill: #a97842;
+  stroke: #8d6339;
+  stroke-width: 2;
+}
+
+.treasure-trim {
+  fill: #e1bc72;
+}
+
+.treasure-lock rect {
+  fill: #e7c979;
+  stroke: #a77d3f;
+  stroke-width: 1.5;
+}
+
+.treasure-lock path {
+  fill: none;
+  stroke: #e7c979;
+  stroke-linecap: round;
+  stroke-width: 3;
+}
+
+.treasure-lock circle {
+  fill: #8b6637;
+}
+
+.treasure-shadow {
+  fill: rgba(87, 78, 52, 0.12);
+}
+
+.treasure-glow {
+  fill: #f2d78c;
+  filter: drop-shadow(0 0 5px rgba(236, 201, 112, 0.7));
+}
+
+.treasure-button .treasure-lid {
+  animation: treasure-rattle 1.6s ease-in-out infinite;
+}
+
+.treasure-button:hover .treasure-lid,
+.treasure-illustration.is-open .treasure-lid {
+  transform: translateY(-7px) rotate(-10deg);
+}
+
+.treasure-prompt {
+  margin-top: 1px;
+  color: #9a773d;
+  font-family: var(--font-geist-sans), sans-serif;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+
+.treasure-button .treasure-prompt {
+  display: block;
+}
+
+.treasure-locked-label {
+  color: #a6aca1;
+  font-size: 9px;
+}
+
+@keyframes treasure-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes treasure-rattle {
+  0%,
+  78%,
+  100% {
+    transform: rotate(0);
+  }
+
+  84%,
+  92% {
+    transform: rotate(-2deg);
+  }
+
+  88%,
+  96% {
+    transform: rotate(2deg);
+  }
+}
+
+@keyframes treasure-glow {
+  from {
+    filter: drop-shadow(0 0 0 rgba(222, 186, 104, 0));
+  }
+
+  to {
+    filter: drop-shadow(0 0 9px rgba(222, 186, 104, 0.5));
+  }
 }
 
 .ring-decoration {
@@ -1149,7 +1322,7 @@ a:focus-visible {
   .timer-ring {
     width: 260px;
     height: 260px;
-    margin: 12px 0 10px;
+    margin: 8px 0 10px;
   }
 
   .timer-digits {
@@ -1218,9 +1391,6 @@ a:focus-visible {
     grid-template-columns: 1fr;
   }
 
-  .cycle-progress {
-    width: 100%;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1228,6 +1398,8 @@ a:focus-visible {
   *::before,
   *::after {
     scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
 }

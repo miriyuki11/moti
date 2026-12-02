@@ -10,7 +10,7 @@ import { SessionSummary } from "./SessionSummary";
 
 type TimerCardProps = {
   mode: PomodoroMode;
-  durationMinutes: number;
+  durations: Record<PomodoroMode, number>;
   remainingMs: number;
   overtimeMs: number;
   isOvertime: boolean;
@@ -20,6 +20,7 @@ type TimerCardProps = {
   cycleProgress: number;
   recordedOvertimeMs: number;
   completionMessage: string;
+  rewardState: "locked" | "unlocked" | "opened";
   isRunning: boolean;
   isTreasureOpen: boolean;
   onModeSelect: (mode: PomodoroMode) => void;
@@ -34,7 +35,7 @@ const MODE_OPTIONS: PomodoroMode[] = ["focus", "shortBreak", "longBreak"];
 
 export function TimerCard({
   mode,
-  durationMinutes,
+  durations,
   remainingMs,
   overtimeMs,
   isOvertime,
@@ -44,6 +45,7 @@ export function TimerCard({
   cycleProgress,
   recordedOvertimeMs,
   completionMessage,
+  rewardState,
   isRunning,
   isTreasureOpen,
   onModeSelect,
@@ -53,6 +55,8 @@ export function TimerCard({
   onTreasureOpen,
   onTreasureClose,
 }: TimerCardProps) {
+  const isTimerRunning = isRunning || isOvertime;
+
   return (
     <section className="timer-card" aria-label="ポモドーロタイマー">
       <div className="timer-main">
@@ -63,7 +67,7 @@ export function TimerCard({
               className={`mode-tab${mode === item ? " is-selected" : ""}`}
               type="button"
               aria-pressed={mode === item}
-              disabled={isRunning}
+              disabled={isTimerRunning || rewardState === "unlocked"}
               onClick={() => onModeSelect(item)}
             >
               {POMODORO_MODES[item].label}
@@ -100,7 +104,7 @@ export function TimerCard({
               type="button"
               aria-label="タイマーを1分増やす"
               title="1分増やす"
-              disabled={isRunning || durationMinutes >= MAX_TIMER_DURATION_MINUTES}
+              disabled={isTimerRunning || durations[mode] >= MAX_TIMER_DURATION_MINUTES}
               onClick={() => onDurationAdjust(1)}
             >
               ↑
@@ -113,7 +117,7 @@ export function TimerCard({
               type="button"
               aria-label="タイマーを1分減らす"
               title="1分減らす"
-              disabled={isRunning || durationMinutes <= 1}
+              disabled={isTimerRunning || durations[mode] <= 1}
               onClick={() => onDurationAdjust(-1)}
             >
               ↓
@@ -127,6 +131,7 @@ export function TimerCard({
           <button
             className={`start-button${isOvertime ? " is-stopwatch" : ""}`}
             type="button"
+            disabled={rewardState === "unlocked" && !isOvertime}
             onClick={onToggle}
           >
             {isOvertime ? (
@@ -167,6 +172,11 @@ export function TimerCard({
             </svg>
           </button>
         </div>
+        {isOvertime && (
+          <p className="overtime-status" aria-live="polite">
+            設定時間を超過しています
+          </p>
+        )}
         <p className="completion-message" aria-live="polite">
           {completionMessage || "気負わず、まずはひとつから。"}
         </p>
@@ -176,11 +186,12 @@ export function TimerCard({
         mode={mode}
         progress={progress}
         isOvertime={isOvertime}
-        isRunning={isRunning}
+        isRunning={isTimerRunning}
         isTreasureOpen={isTreasureOpen}
         completedSessions={completedSessions}
         cycleProgress={cycleProgress}
         recordedOvertimeMs={recordedOvertimeMs}
+        rewardState={rewardState}
         onTreasureOpen={onTreasureOpen}
         onTreasureClose={onTreasureClose}
       />

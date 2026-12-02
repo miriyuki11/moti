@@ -16,9 +16,9 @@ export function PomodoroApp() {// main pomodoro app component
       <main className="app-shell">
         <SiteHeader completedSessions={timer.completedSessions} />
         <IntroSection />
-        <TimerCard　//操作関数
+        <TimerCard
           mode={timer.mode}
-          durationMinutes={timer.durationMinutes}
+          durations={timer.durations}
           remainingMs={timer.remainingMs}
           overtimeMs={timer.overtimeMs}
           isOvertime={timer.isOvertime}
@@ -28,6 +28,7 @@ export function PomodoroApp() {// main pomodoro app component
           cycleProgress={timer.cycleProgress}
           recordedOvertimeMs={timer.recordedOvertimeMs}
           completionMessage={timer.completionMessage}
+          rewardState={timer.rewardState}
           isRunning={timer.isRunning}
           isTreasureOpen={timer.isTreasureOpen}
           onModeSelect={timer.selectMode}

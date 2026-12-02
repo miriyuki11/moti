@@ -11,6 +11,8 @@ export const POMODORO_MODES: Record<
   longBreak: { label: "長休憩", duration: 15 },
 };
 
+export const TIMER_DURATION_LIMITS = { min: 1, max: 120 } as const;
+
 export function formatTime(milliseconds: number) {
   const totalSeconds = Math.ceil(milliseconds / 1000);
   const minutes = Math.floor(totalSeconds / 60);
