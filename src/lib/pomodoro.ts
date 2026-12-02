@@ -1,11 +1,14 @@
-export type PomodoroMode = "focus" | "break";
+export type PomodoroMode = "focus" | "shortBreak" | "longBreak";
+
+export const MAX_TIMER_DURATION_MINUTES = 120;
 
 export const POMODORO_MODES: Record<
   PomodoroMode,
   { label: string; duration: number }
 > = {
   focus: { label: "集中", duration: 25 },
-  break: { label: "休憩", duration: 5 },
+  shortBreak: { label: "小休憩", duration: 5 },
+  longBreak: { label: "長休憩", duration: 15 },
 };
 
 export const TIMER_DURATION_LIMITS = { min: 1, max: 120 } as const;

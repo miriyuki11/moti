@@ -2,31 +2,32 @@
 
 import { useEffect, useState } from "react";
 import {
+  MAX_TIMER_DURATION_MINUTES,
   POMODORO_MODES,
-  TIMER_DURATION_LIMITS,
+  formatTime,
   type PomodoroMode,
 } from "@/lib/pomodoro";
 
 export function usePomodoroTimer() {
   const [mode, setMode] = useState<PomodoroMode>("focus");
-  const [durations, setDurations] = useState({
+  const [durations, setDurations] = useState<Record<PomodoroMode, number>>({
     focus: POMODORO_MODES.focus.duration,
-    break: POMODORO_MODES.break.duration,
+    shortBreak: POMODORO_MODES.shortBreak.duration,
+    longBreak: POMODORO_MODES.longBreak.duration,
   });
   const [remainingMs, setRemainingMs] = useState(
-    durations.focus * 60_000,
+    POMODORO_MODES.focus.duration * 60_000,
   );
   const [endsAt, setEndsAt] = useState<number | null>(null);
-  const [overtimeStartedAt, setOvertimeStartedAt] = useState<number | null>(
-    null,
-  );
-  const [isOvertime, setIsOvertime] = useState(false);
+  const [overtimeStartedAt, setOvertimeStartedAt] = useState<number | null>(null);
   const [overtimeMs, setOvertimeMs] = useState(0);
+  const [recordedOvertimeMs, setRecordedOvertimeMs] = useState(0);
   const [completedSessions, setCompletedSessions] = useState(0);
   const [completionMessage, setCompletionMessage] = useState("");
   const [rewardState, setRewardState] = useState<
     "locked" | "unlocked" | "opened"
   >("locked");
+  const [isTreasureOpen, setIsTreasureOpen] = useState(false);
 
   useEffect(() => {
     if (endsAt === null) return;
@@ -37,34 +38,32 @@ export function usePomodoroTimer() {
 
       if (nextRemaining === 0) {
         setEndsAt(null);
-        setOvertimeStartedAt(endsAt);
-        setIsOvertime(true);
         setOvertimeMs(0);
         if (mode === "focus") {
-          const nextCompletedSessions = completedSessions + 1;
-          setCompletedSessions(nextCompletedSessions);
+          setOvertimeStartedAt(endsAt);
+          setCompletedSessions((current) => current + 1);
           setRewardState("unlocked");
           setCompletionMessage("集中セッション完了。宝箱を開けてひと息つきましょう。");
         } else {
-          setCompletionMessage("休憩時間が終了しました。");
+          setOvertimeStartedAt(null);
+          setMode("focus");
+          setRemainingMs(durations.focus * 60_000);
+          setCompletionMessage("休憩完了。次の集中を始めましょう。");
         }
       }
     };
 
     tick();
-    const intervalId = window.setInterval(tick, 250);
+    const intervalId = window.setInterval(tick, 1000);
     return () => window.clearInterval(intervalId);
-  }, [endsAt, mode, completedSessions, durations.focus]);
+  }, [endsAt, mode, durations]);
 
   useEffect(() => {
     if (overtimeStartedAt === null) return;
 
-    const tick = () => {
-      setOvertimeMs(Math.max(0, Date.now() - overtimeStartedAt));
-    };
-
+    const tick = () => setOvertimeMs(Math.max(0, Date.now() - overtimeStartedAt));
     tick();
-    const intervalId = window.setInterval(tick, 250);
+    const intervalId = window.setInterval(tick, 1000);
     return () => window.clearInterval(intervalId);
   }, [overtimeStartedAt]);
 
@@ -73,31 +72,47 @@ export function usePomodoroTimer() {
     setRemainingMs(durations[nextMode] * 60_000);
     setEndsAt(null);
     setOvertimeStartedAt(null);
-    setIsOvertime(false);
     setOvertimeMs(0);
+    setIsTreasureOpen(false);
     setCompletionMessage("");
     setRewardState("locked");
   };
 
-  const updateDuration = (targetMode: PomodoroMode, minutes: number) => {
-    if (!Number.isFinite(minutes)) return;
-
-    const nextDuration = Math.min(
-      TIMER_DURATION_LIMITS.max,
-      Math.max(TIMER_DURATION_LIMITS.min, Math.floor(minutes)),
+  const setModeDuration = (targetMode: PomodoroMode, minutes: number) => {
+    const boundedMinutes = Math.min(
+      MAX_TIMER_DURATION_MINUTES,
+      Math.max(1, Math.trunc(minutes)),
     );
-    setDurations((current) => ({ ...current, [targetMode]: nextDuration }));
+    setDurations((current) => ({ ...current, [targetMode]: boundedMinutes }));
     if (mode === targetMode) {
-      setRemainingMs(nextDuration * 60_000);
       setEndsAt(null);
+      setRemainingMs(boundedMinutes * 60_000);
       setOvertimeStartedAt(null);
-      setIsOvertime(false);
       setOvertimeMs(0);
-      setCompletionMessage("");
     }
+    setCompletionMessage("");
+  };
+
+  const adjustModeDuration = (change: number) => {
+    setModeDuration(mode, durations[mode] + change);
   };
 
   const toggleTimer = () => {
+    if (overtimeStartedAt !== null) {
+      const elapsedOvertimeMs = Math.max(0, Date.now() - overtimeStartedAt);
+      const nextRecordedOvertimeMs = recordedOvertimeMs + elapsedOvertimeMs;
+      const nextMode = completedSessions % 4 === 0 ? "longBreak" : "shortBreak";
+      setRecordedOvertimeMs(nextRecordedOvertimeMs);
+      setOvertimeStartedAt(null);
+      setOvertimeMs(0);
+      setMode(nextMode);
+      setRemainingMs(durations[nextMode] * 60_000);
+      setCompletionMessage(
+        `超過時間 ${formatTime(elapsedOvertimeMs)} を記録しました。累計 ${formatTime(nextRecordedOvertimeMs)}。`,
+      );
+      return;
+    }
+
     if (endsAt !== null) {
       const nextRemaining = endsAt - Date.now();
       if (nextRemaining <= 0) return;
@@ -112,33 +127,33 @@ export function usePomodoroTimer() {
   const resetTimer = () => {
     setEndsAt(null);
     setOvertimeStartedAt(null);
-    setIsOvertime(false);
     setOvertimeMs(0);
+    setIsTreasureOpen(false);
     setRemainingMs(durations[mode] * 60_000);
     setCompletionMessage("");
     setRewardState("locked");
   };
 
-  const openChest = () => {
-    if (rewardState !== "unlocked") return;
-
-    setRewardState("opened");
-    setMode("break");
-    setOvertimeStartedAt(null);
-    setIsOvertime(false);
-    setOvertimeMs(0);
-    setRemainingMs(durations.break * 60_000);
-    setCompletionMessage("集中セッション完了。少し休憩しましょう。");
+  const openTreasure = () => {
+    if (rewardState === "unlocked") {
+      if (overtimeStartedAt !== null) {
+        const elapsedOvertimeMs = Math.max(0, Date.now() - overtimeStartedAt);
+        setRecordedOvertimeMs((current) => current + elapsedOvertimeMs);
+      }
+      const nextMode = completedSessions % 4 === 0 ? "longBreak" : "shortBreak";
+      setMode(nextMode);
+      setRemainingMs(durations[nextMode] * 60_000);
+      setOvertimeStartedAt(null);
+      setOvertimeMs(0);
+      setRewardState("opened");
+      setCompletionMessage("集中セッション完了。少し休憩しましょう。");
+    } else if (rewardState !== "opened") {
+      return;
+    }
+    setIsTreasureOpen(true);
   };
 
-  const stopOvertime = () => {
-    setOvertimeStartedAt(null);
-  };
-
-  const resumeOvertime = () => {
-    setOvertimeStartedAt(Date.now() - overtimeMs);
-  };
-
+  const closeTreasure = () => setIsTreasureOpen(false);
   const totalMs = durations[mode] * 60_000;
 
   return {
@@ -146,20 +161,23 @@ export function usePomodoroTimer() {
     durations,
     remainingMs,
     overtimeMs,
+    durationMinutes: durations[mode],
+    isOvertime: overtimeStartedAt !== null,
+    recordedOvertimeMs,
     totalMs,
     progress: 1 - remainingMs / totalMs,
     completedSessions,
+    cycleProgress: completedSessions % 4,
     completionMessage,
     rewardState,
+    isTreasureOpen,
     isRunning: endsAt !== null,
-    isOvertime,
-    isOvertimeRunning: isOvertime && overtimeStartedAt !== null,
     selectMode,
-    updateDuration,
+    setModeDuration,
+    adjustModeDuration,
     toggleTimer,
     resetTimer,
-    openChest,
-    stopOvertime,
-    resumeOvertime,
+    openTreasure,
+    closeTreasure,
   };
 }
