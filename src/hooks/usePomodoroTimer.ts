@@ -149,7 +149,6 @@ export function usePomodoroTimer() {
     totalMs,
     progress: 1 - remainingMs / totalMs,
     completedSessions,
-    cycleProgress: completedSessions % 4,
     completionMessage,
     rewardState,
     isRunning: endsAt !== null,

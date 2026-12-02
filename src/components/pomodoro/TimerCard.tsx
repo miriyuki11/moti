@@ -18,7 +18,6 @@ type TimerCardProps = {
   totalMs: number;
   progress: number;
   completedSessions: number;
-  cycleProgress: number;
   completionMessage: string;
   rewardState: "locked" | "unlocked" | "opened";
   isRunning: boolean;
@@ -43,7 +42,6 @@ export function TimerCard({
   totalMs,
   progress,
   completedSessions,
-  cycleProgress,
   completionMessage,
   rewardState,
   isRunning,
@@ -159,7 +157,16 @@ export function TimerCard({
                       />
                     </div>
                     {rewardState === "opened" ? (
-                      <span className="treasure-prompt">CHEST OPENED</span>
+                      <button
+                        className="treasure-button is-opened"
+                        type="button"
+                        onClick={() => setIsTreasureOpen(true)}
+                        aria-label="宝箱をもう一度開く"
+                      >
+                        <span className="treasure-prompt">
+                          CHEST OPENED · TAP TO REOPEN
+                        </span>
+                      </button>
                     ) : (
                       <span className="treasure-locked-label">集中して宝箱を開けよう</span>
                     )}
@@ -229,10 +236,13 @@ export function TimerCard({
 
       <SessionSummary
         completedSessions={completedSessions}
-        cycleProgress={cycleProgress}
       />
 
-      <TreasureChest isOpen={isTreasureOpen} onClose={handleCloseTreasure} />
+      <TreasureChest
+        key={completedSessions}
+        isOpen={isTreasureOpen}
+        onClose={handleCloseTreasure}
+      />
     </section>
   );
 }

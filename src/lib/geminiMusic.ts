@@ -15,7 +15,7 @@ export async function getRandomMusicRecommendation(): Promise<MusicRecommendatio
   return response.json();
 }
 
-export function getYoutubeEmbedUrl(searchQuery: string): string {
+export function getYoutubeSearchUrl(searchQuery: string): string {
   const encodedQuery = encodeURIComponent(searchQuery);
-  return `https://www.youtube.com/embed?listType=search&list=${encodedQuery}`;
+  return `https://www.youtube.com/results?search_query=${encodedQuery}`;
 }

@@ -1,11 +1,9 @@
 type SessionSummaryProps = {
   completedSessions: number;
-  cycleProgress: number;
 };
 
 export function SessionSummary({
   completedSessions,
-  cycleProgress,
 }: SessionSummaryProps) {
   return (
     <aside className="session-aside">
@@ -33,30 +31,6 @@ export function SessionSummary({
         </span>
       </div>
 
-      <div className="cycle-progress">
-        <div className="cycle-label">
-          <span>次の長い休憩まで</span>
-          <span>{cycleProgress} / 4</span>
-        </div>
-        <div
-          className="cycle-dots"
-          aria-label={`4回中 ${cycleProgress} 回完了`}
-        >
-          {[0, 1, 2, 3].map((dot) => (
-            <span
-              key={dot}
-              className={`cycle-dot${dot < cycleProgress ? " is-done" : ""}`}
-            >
-              {dot < cycleProgress ? (
-                <svg viewBox="0 0 16 16" aria-hidden="true">
-                  <path d="m4 8 2.5 2.5L12 5" />
-                </svg>
-              ) : null}
-            </span>
-          ))}
-        </div>
-      </div>
-
       <div className="aside-divider" />
       <div className="gentle-note">
         <span className="note-sparkle" aria-hidden="true">
@@ -69,9 +43,9 @@ export function SessionSummary({
         </p>
       </div>
       <p className="aside-caption">
-        4回の集中のあとには、
+        集中と休憩を繰り返して、
         <br />
-        少し長めの休憩を。
+        無理なく進めましょう。
       </p>
     </aside>
   );

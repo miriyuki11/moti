@@ -1,7 +1,11 @@
 "use client";
 
-import { useState } from "react";
-import { getRandomMusicRecommendation, getYoutubeEmbedUrl, type MusicRecommendation } from "@/lib/geminiMusic";
+import { useEffect, useRef, useState } from "react";
+import {
+  getRandomMusicRecommendation,
+  getYoutubeSearchUrl,
+  type MusicRecommendation,
+} from "@/lib/geminiMusic";
 import styles from "./TreasureChest.module.css";
 
 interface TreasureChestProps {
@@ -10,10 +14,19 @@ interface TreasureChestProps {
 }
 
 export function TreasureChest({ isOpen, onClose }: TreasureChestProps) {
-  const [musicRecommendation, setMusicRecommendation] = useState<MusicRecommendation | null>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const [musicRecommendation, setMusicRecommendation] =
+    useState<MusicRecommendation | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [youtubeUrl, setYoutubeUrl] = useState<string | null>(null);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (isOpen && dialog && !dialog.open) {
+      dialog.showModal();
+    }
+  }, [isOpen]);
 
   const handleOpenChest = async () => {
     setIsLoading(true);
@@ -21,7 +34,7 @@ export function TreasureChest({ isOpen, onClose }: TreasureChestProps) {
     try {
       const recommendation = await getRandomMusicRecommendation();
       setMusicRecommendation(recommendation);
-      setYoutubeUrl(getYoutubeEmbedUrl(recommendation.youtubeSearchQuery));
+      setYoutubeUrl(getYoutubeSearchUrl(recommendation.youtubeSearchQuery));
     } catch (err) {
       setError("Failed to get music recommendation. Please try again.");
       console.error(err);
@@ -35,11 +48,17 @@ export function TreasureChest({ isOpen, onClose }: TreasureChestProps) {
   }
 
   return (
-    <div className={styles.overlay}>
+    <dialog
+      ref={dialogRef}
+      className={styles.overlay}
+      aria-labelledby="treasure-title"
+      onClose={onClose}
+    >
       <div className={styles.chestContainer}>
         <button
+          type="button"
           className={styles.closeButton}
-          onClick={onClose}
+          onClick={() => dialogRef.current?.close()}
           aria-label="Close treasure chest"
         >
           ✕
@@ -47,12 +66,15 @@ export function TreasureChest({ isOpen, onClose }: TreasureChestProps) {
 
         {!musicRecommendation ? (
           <div className={styles.chestPrompt}>
-            <h2 className={styles.title}>🎁 宝箱をオープン！</h2>
+            <h2 className={styles.title} id="treasure-title">
+              🎁 宝箱をオープン！
+            </h2>
             <p className={styles.description}>
               素晴らしいセッションの完了です！<br />
               宝箱を開けて、Geminiがおすすめする曲を聴きましょう。
             </p>
             <button
+              type="button"
               className={styles.openButton}
               onClick={handleOpenChest}
               disabled={isLoading}
@@ -63,7 +85,9 @@ export function TreasureChest({ isOpen, onClose }: TreasureChestProps) {
           </div>
         ) : (
           <div className={styles.musicContent}>
-            <h2 className={styles.title}>🎵 おすすめの曲</h2>
+            <h2 className={styles.title} id="treasure-title">
+              🎵 おすすめの曲
+            </h2>
             <div className={styles.musicInfo}>
               <p className={styles.genre}>
                 <strong>ジャンル:</strong> {musicRecommendation.genre}
@@ -78,33 +102,43 @@ export function TreasureChest({ isOpen, onClose }: TreasureChestProps) {
 
             {youtubeUrl && (
               <div className={styles.youtubeContainer}>
-                <iframe
-                  width="100%"
-                  height="315"
-                  src={youtubeUrl}
-                  title="YouTube music player"
-                  frameBorder="0"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                  allowFullScreen
-                />
+                <a
+                  className={styles.youtubeLink}
+                  href={youtubeUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  YouTubeでこの曲を探す
+                </a>
               </div>
+            )}
+
+            {error && (
+              <p className={styles.error} role="alert">
+                {error}
+              </p>
             )}
 
             <div className={styles.buttonGroup}>
               <button
+                type="button"
                 className={styles.anotherButton}
                 onClick={handleOpenChest}
                 disabled={isLoading}
               >
                 {isLoading ? "探索中..." : "別の曲を探す"}
               </button>
-              <button className={styles.closeButton2} onClick={onClose}>
+              <button
+                type="button"
+                className={styles.closeButton2}
+                onClick={() => dialogRef.current?.close()}
+              >
                 閉じる
               </button>
             </div>
           </div>
         )}
       </div>
-    </div>
+    </dialog>
   );
 }

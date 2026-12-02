@@ -21,7 +21,6 @@ export function PomodoroApp() {
         totalMs={timer.totalMs}
         progress={timer.progress}
         completedSessions={timer.completedSessions}
-        cycleProgress={timer.cycleProgress}
         completionMessage={timer.completionMessage}
         rewardState={timer.rewardState}
         isRunning={timer.isRunning}

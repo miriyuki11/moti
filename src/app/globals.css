@@ -648,49 +648,6 @@ a:focus-visible {
   line-height: 1.7;
 }
 
-.cycle-progress {
-  padding: 15px 14px 14px;
-  border: 1px solid #e9ede6;
-  border-radius: 13px;
-  background: rgba(255, 255, 255, 0.7);
-}
-
-.cycle-label {
-  display: flex;
-  justify-content: space-between;
-  color: #929b91;
-  font-size: 10px;
-}
-
-.cycle-label span:last-child {
-  color: #70846e;
-  font-variant-numeric: tabular-nums;
-}
-
-.cycle-dots {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 9px;
-  margin-top: 13px;
-}
-
-.cycle-dot {
-  display: grid;
-  height: 7px;
-  place-items: center;
-  border-radius: 999px;
-  background: #edf0e9;
-  transition: background 180ms ease, height 180ms ease;
-}
-
-.cycle-dot.is-done {
-  background: #8da78a;
-}
-
-.cycle-dot svg {
-  display: none;
-}
-
 .aside-divider {
   height: 1px;
   margin: 24px 0 19px;
@@ -804,10 +761,6 @@ a:focus-visible {
     margin: 3px 0;
   }
 
-  .cycle-progress {
-    padding: 12px;
-  }
-
   .aside-divider,
   .gentle-note,
   .aside-caption {
@@ -835,9 +788,6 @@ a:focus-visible {
     grid-template-columns: 1fr;
   }
 
-  .cycle-progress {
-    width: 100%;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
